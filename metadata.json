@@ -1,0 +1,8 @@
+{
+  "name": "Dieta 3x1 Frank Suárez",
+  "description": "Sistema de Metabolismo y Plan de Nutrición 3x1 de Frank Suárez (Metabolismo TV / UNIMETAB) con menú de 7 días, simulador de plato, calculadora de agua y guía de alimentos Tipo A y Tipo E.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
