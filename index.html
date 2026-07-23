@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dieta 3x1 Frank Suárez - Metabolismo TV & UNIMETAB</title>
+  <title>Dieta 3x1 Frank Suárez & Planner de Presupuesto Semanal</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- React 18 & ReactDOM 18 -->
@@ -11,497 +11,544 @@
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <!-- Babel for JSX in browser -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #0F172A;
+      background-color: #0d131f;
       color: #F8FAFC;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111827;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b5563;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#0F172A] text-[#F8FAFC]">
+<body class="min-h-screen bg-[#0d131f] text-[#F8FAFC] antialiased">
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useRef } = React;
+    const { useState, useEffect, useMemo } = React;
 
-    // --- DATOS Y CONSTANTES DE FRANK SUÁREZ ---
-    const FRANK_BIO = {
-      summary: "Frank Suárez (1950–2021) fue el especialista en metabolismo más influyente del mundo hispano, fundador de NaturalSlim, la Universidad del Metabolismo (UNIMETAB) y creador del canal Metabolismo TV con más de 1,000 episodios dedicados a la salud, la diabetes y el metabolismo lento.",
-      benefits: [
-        "Pérdida de grasa corporal sin pasar hambre",
-        "Control natural de glucosa y diabetes tipo 2",
-        "Aumento drástico de energía celular (ATP)",
-        "Mejora del sueño y eliminación de ansiedad por carbohidratos"
+    // --- FOOD DATABASE WITH PRICES & TYPES ---
+    const FOOD_DATABASE = {
+      proteinas: [
+        { id: 'p1', name: 'Pollo', type: 'A', price: 12000 },
+        { id: 'p2', name: 'Carne de Res', type: 'A', price: 18000 },
+        { id: 'p3', name: 'Pescado Blanco', type: 'A', price: 15000 },
+        { id: 'p4', name: 'Atún', type: 'A', price: 8000 },
+        { id: 'p5', name: 'Salmón', type: 'A', price: 22000 },
+        { id: 'p6', name: 'Huevos x12', type: 'A', price: 9000 },
+        { id: 'p7', name: 'Lomo de Cerdo', type: 'A', price: 16000 },
+        { id: 'p8', name: 'Costillas de Res', type: 'A', price: 20000 },
+        { id: 'p9', name: 'Pavo', type: 'A', price: 17000 },
+        { id: 'p10', name: 'Camarones / Gambas', type: 'A', price: 25000 },
+      ],
+      vegetales: [
+        { id: 'v1', name: 'Brócoli', type: 'A', price: 4000 },
+        { id: 'v2', name: 'Espinacas', type: 'A', price: 3500 },
+        { id: 'v3', name: 'Lechuga', type: 'A', price: 3000 },
+        { id: 'v4', name: 'Aguacate', type: 'A', price: 5000 },
+        { id: 'v5', name: 'Pimiento Amarillo', type: 'A', price: 4000 },
+        { id: 'v6', name: 'Tomate', type: 'A', price: 3000 },
+        { id: 'v7', name: 'Pepino', type: 'A', price: 2500 },
+        { id: 'v8', name: 'Calabacín', type: 'A', price: 3000 },
+        { id: 'v9', name: 'Coliflor', type: 'A', price: 4500 },
+      ],
+      lacteos: [
+        { id: 'l1', name: 'Queso Manchego', type: 'A', price: 15000 },
+        { id: 'l2', name: 'Queso Cheddar', type: 'A', price: 12000 },
+        { id: 'l3', name: 'Queso Mozzarella', type: 'A', price: 10000 },
+        { id: 'l4', name: 'Queso Feta', type: 'A', price: 18000 },
+        { id: 'l5', name: 'Yogur Griego sin azúcar', type: 'A', price: 4500 },
+        { id: 'l6', name: 'Mantequilla', type: 'A', price: 8000 },
+        { id: 'l7', name: 'Crema de Leche', type: 'A', price: 7000 },
+      ],
+      carbohidratosE: [
+        { id: 'e1', name: 'Arroz Blanco', type: 'E', price: 4000 },
+        { id: 'e2', name: 'Yuca', type: 'E', price: 3500 },
+        { id: 'e3', name: 'Plátano Maduro', type: 'E', price: 3000 },
+        { id: 'e4', name: 'Papa / Patata', type: 'E', price: 3500 },
+        { id: 'e5', name: 'Pan Integral', type: 'E', price: 6000 },
+        { id: 'e6', name: 'Pasta / Fideos', type: 'E', price: 4500 },
+        { id: 'e7', name: 'Maíz / Tortillas', type: 'E', price: 3000 },
+        { id: 'e8', name: 'Lentejas / Granos', type: 'E', price: 4000 },
       ]
     };
 
-    const FOOD_A = [
-      { id: 'a1', name: 'Pechuga de Pollo', desc: 'Proteína limpia magra' },
-      { id: 'a2', name: 'Pescado Blanco', desc: 'Ligero y fácil digestión' },
-      { id: 'a3', name: 'Carne de Res Magra', desc: 'Rica en hierro y zinc' },
-      { id: 'a4', name: 'Huevos Enteros', desc: 'Proteína completa y colina' },
-      { id: 'a5', name: 'Mariscos y Camarones', desc: 'Bajo en carbohidratos' },
-      { id: 'a6', name: 'Espinacas y Acelgas', desc: 'Rico en magnesio y potasio' },
-      { id: 'a7', name: 'Brócoli y Coliflor', desc: 'Vegetales crucíferos desintoxicantes' },
-      { id: 'a8', name: 'Aguacate / Palta', desc: 'Grasas saludables monoinsaturadas' },
-      { id: 'a9', name: 'Queso Blanco Fresco', desc: 'Proteína y calcio' },
-      { id: 'a10', name: 'Nueces y Almendras', desc: 'Semillas con grasa saludable' }
+    const DAYS_CONFIG = [
+      { id: 'dom', name: 'Dom', chakra: 'RAÍZ', fullChakra: 'CHAKRA RAÍZ: VITALIDAD', color: '#ef4444' },
+      { id: 'lun', name: 'Lun', chakra: 'SACRO', fullChakra: 'CHAKRA SACRO: CREATIVIDAD & DIGESTIÓN', color: '#f97316' },
+      { id: 'mar', name: 'Mar', chakra: 'PLEXO', fullChakra: 'CHAKRA PLEXO: PODER & MENTE', color: '#eab308' },
+      { id: 'mie', name: 'Mie', chakra: 'CORAZÓN', fullChakra: 'CHAKRA CORAZÓN: DESINTOXICACIÓN & SALUD', color: '#22c55e' },
+      { id: 'jue', name: 'Jue', chakra: 'GARGANTA', fullChakra: 'CHAKRA GARGANTA: EXPRESIÓN & INMUNIDAD', color: '#3b82f6' },
+      { id: 'vie', name: 'Vie', chakra: '3ER OJO', fullChakra: 'CHAKRA 3ER OJO: INTUICIÓN & MENTE', color: '#6366f1' },
+      { id: 'sab', name: 'Sab', chakra: 'CORONA', fullChakra: 'CHAKRA CORONA: EQUILIBRIO & ARMONÍA', color: '#a855f7' },
     ];
 
-    const FOOD_E = [
-      { id: 'e1', name: 'Arroz Blanco', desc: 'Alto impacto glucémico' },
-      { id: 'e2', name: 'Pan / Harina de Trigo', desc: 'Estimula alta insulina' },
-      { id: 'e3', name: 'Papa / Patata', desc: 'Almidón de rápida absorción' },
-      { id: 'e4', name: 'Yuca / Mandioca', desc: 'Tubérculo denso en carbohidratos' },
-      { id: 'e5', name: 'Maíz / Tortillas', desc: 'Carbohidrato de asimilación rápida' },
-      { id: 'e6', name: 'Pastas y Fideos', desc: 'Eleva la glucosa rápidamente' },
-      { id: 'e7', name: 'Azúcar / Dulces', desc: 'Enemigo directo del metabolismo' },
-      { id: 'e8', name: 'Bebidas Azucaradas', desc: 'Fructosa líquida sin fibra' }
-    ];
-
-    const WEEKLY_MENU = [
-      {
-        day: 1, name: "Lunes",
-        breakfast: { title: "Huevos Pericos con Aguacate", a: ["Huevos revueltos", "Tomate y cebolla", "1/2 Aguacate"], e: ["1 Arepa pequeña (1/4 plato)"] },
-        lunch: { title: "Pollo a la Plancha con Ensalada Verde", a: ["Pechuga de pollo", "Ensalada de espinaca y pepino", "Aguacate"], e: ["1/2 taza de Arroz blanco"] },
-        dinner: { title: "Pescado al Vapor con Brócoli", a: ["Filete de pescado", "Brócoli con aceite de oliva"], e: ["1/3 de Papa cocida"] }
-      },
-      {
-        day: 2, name: "Martes",
-        breakfast: { title: "Omelette de Queso y Espinaca", a: ["Omelette 3 huevos", "Espinacas", "Queso fresco"], e: ["1 rebanada de Pan integral"] },
-        lunch: { title: "Carne de Res Asada con Vegetales", a: ["Bife de res", "Ensalada mixta", "Calabacín salteado"], e: ["1/2 taza de Yuca hervida"] },
-        dinner: { title: "Pavo con Ensalada César Ligera", a: ["Pechuga de pavo", "Lechuga romana", "Aceite de oliva"], e: ["1/4 de Platano maduro al horno"] }
-      },
-      {
-        day: 3, name: "Miércoles",
-        breakfast: { title: "Huevos Pasados por Agua con Jamón", a: ["3 Huevos duros", "Jamón de pavo", "Aguacate"], e: ["1 Tortilla de maíz"] },
-        lunch: { title: "Salmon a la Plancha con Espárragos", a: ["Filete de salmón", "Espárragos salteados", "Ensalada verde"], e: ["1/2 taza de Quinoa"] },
-        dinner: { title: "Ensalada de Atún y Huevo", a: ["Atún en agua", "Huevo duro", "Aguacate y lechuga"], e: ["2 Galletas de soda integrales"] }
-      },
-      {
-        day: 4, name: "Jueves",
-        breakfast: { title: "Revuelto de Claras y Vegetales", a: ["3 Claras + 1 huevo", "Champiñones", "Tomate"], e: ["1/2 rebanada de Pan de masa madre"] },
-        lunch: { title: "Pechuga al Ajillo con Ensalada de Repollo", a: ["Pollo al ajillo", "Repollo con zanahoria rallada"], e: ["1/2 taza de Frijoles o legumbres"] },
-        dinner: { title: "Camarones al Salteo con Vegetales", a: ["Camarones salteados", "Pimientos y brócoli"], e: ["1/3 de Batata o camote"] }
-      },
-      {
-        day: 5, name: "Viernes",
-        breakfast: { title: "Huevos Rancheros Estilo 3x1", a: ["2 Huevos fritos en aceite de coco", "Salsa natural", "Aguacate"], e: ["1 Tortilla pequeña de maíz"] },
-        lunch: { title: "Carne Molida Guisada con Ensalada", a: ["Carne molida magra", "Ensalada de espinacas y cebolla"], e: ["1/2 taza de Arroz integral"] },
-        dinner: { title: "Pollo Desmenuzado sobre Camas de Lechuga", a: ["Pollo desmenuzado", "Guacamole casero"], e: ["1/3 de Yuca al vapor"] }
-      },
-      {
-        day: 6, name: "Sábado",
-        breakfast: { title: "Tortilla de Espinacas y Tocino Magro", a: ["3 Huevos", "Espinacas", "Tocino de pavo"], e: ["1/2 Arepa pequeña"] },
-        lunch: { title: "Pescado Frito en Aceite de Coco", a: ["Pescado entero o filete", "Ensalada verde abundante"], e: ["1/3 de Plátano verde (patacón horneado)"] },
-        dinner: { title: "Sopa de Pollo y Vegetales (Sin Fideos)", a: ["Caldo de pollo con pollo desmenuzado", "Calabacín", "Espinaca"], e: ["1/2 Papa pequeña picada en la sopa"] }
-      },
-      {
-        day: 7, name: "Domingo",
-        breakfast: { title: "Desayuno Parrillero 3x1", a: ["Huevos al gusto", "Chorizo de pollo", "Aguacate"], e: ["1 rebanada de Pan tostado"] },
-        lunch: { title: "Asado de Tira o Cerdo Magro con Ensalada", a: ["Corte de carne asada", "Ensalada de pepino y tomate con aguacate"], e: ["1/2 Elote o mazorca chica"] },
-        dinner: { title: "Ensalada de Pavo y Queso de Cabra", a: ["Pavo fileteado", "Queso de cabra o blanco", "Lechugas"], e: ["2 Tosaditas integrales"] }
-      }
-    ];
-
-    const SUPPLEMENTS = [
-      { name: "Citrato de Magnesio (MagicMag)", dose: "1 a 2 cucharaditas por la noche en agua tibia", benefit: "Relaja el sistema nervioso, mejora la calidad del sueño, combate el estreñimiento y activa la quema de grasa." },
-      { name: "Citrato de Potasio (Kadsorb)", dose: "2 cápsulas con cada comida del día", benefit: "Elimina la retención de líquidos, reduce la presión arterial y transporta glucosa a las células sin elevar la insulina." },
-      { name: "Jugos Verdes / Jugos de Vegetales", dose: "1 a 2 vasos frescos al día (Espinaca, Pepino, Apio, Limón)", benefit: "Aporta magnesio y potasio orgánico vivo, alcaliniza el cuerpo y calma el sistema nervioso excitado." }
-    ];
-
-    // --- COMPONENTE PRINCIPAL APP ---
     function App() {
-      const [tab, setTab] = useState("3x1");
-      const [weight, setWeight] = useState(70);
-      const [unit, setUnit] = useState("kg");
-      const [waterTracker, setWaterTracker] = useState(0);
-      const [selectedDayIdx, setSelectedDayIdx] = useState(0);
-      const [shoppingList, setShoppingList] = useState([]);
-      const [showModal, setShowModal] = useState(false);
-
-      // Plato 3x1 state
-      const [slotA1, setSlotA1] = useState(FOOD_A[0]);
-      const [slotA2, setSlotA2] = useState(FOOD_A[5]);
-      const [slotA3, setSlotA3] = useState(FOOD_A[7]);
-      const [slotE, setSlotE] = useState(FOOD_E[0]);
-
-      // Calculadora agua
-      const totalGlasses = unit === "kg" 
-        ? Math.max(1, Math.round(weight / 7)) 
-        : Math.max(1, Math.round(weight / 16));
-      const totalLiters = (totalGlasses * 0.25).toFixed(2);
-
-      // Refresh icons Lucide after render
-      useEffect(() => {
-        if (window.lucide) {
-          window.lucide.createIcons();
-        }
+      const [view, setView] = useState('board'); // 'board' | 'simulador' | 'suplementos'
+      const [activeDayId, setActiveDayId] = useState('mar');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [collapsedCategories, setCollapsedCategories] = useState({
+        proteinas: false,
+        vegetales: false,
+        lacteos: false,
+        carbohidratosE: false
       });
 
-      const addIngredients = (items) => {
-        setShoppingList(prev => Array.from(new Set([...prev, ...items])));
-        setShowModal(true);
+      // Weekly Meal Plan state
+      const [weeklyPlan, setWeeklyPlan] = useState({
+        dom: [],
+        lun: [],
+        mar: [
+          { instanceId: 1, name: 'Pollo', type: 'A', price: 12000 },
+          { instanceId: 2, name: 'Lechuga', type: 'A', price: 3000 },
+          { instanceId: 3, name: 'Pimiento Amarillo', type: 'A', price: 4000 },
+          { instanceId: 4, name: 'Plátano Maduro', type: 'E', price: 3000 }
+        ],
+        mie: [
+          { instanceId: 5, name: 'Atún', type: 'A', price: 8000 },
+          { instanceId: 6, name: 'Brócoli', type: 'A', price: 4000 },
+          { instanceId: 7, name: 'Espinacas', type: 'A', price: 3500 },
+          { instanceId: 8, name: 'Lechuga', type: 'A', price: 3000 },
+          { instanceId: 9, name: 'Aguacate', type: 'A', price: 5000 },
+          { instanceId: 10, name: 'Yuca', type: 'E', price: 3500 }
+        ],
+        jue: [
+          { instanceId: 11, name: 'Costillas de Res', type: 'A', price: 20000 },
+          { instanceId: 12, name: 'Arroz Blanco', type: 'E', price: 4000 }
+        ],
+        vie: [
+          { instanceId: 13, name: 'Lomo de Cerdo', type: 'A', price: 16000 },
+          { instanceId: 14, name: 'Yuca', type: 'E', price: 3500 }
+        ],
+        sab: []
+      });
+
+      const [showShoppingModal, setShowShoppingModal] = useState(false);
+
+      // Add food item to active day
+      const addFoodToActiveDay = (food) => {
+        const newItem = {
+          ...food,
+          instanceId: Date.now() + Math.random()
+        };
+        setWeeklyPlan(prev => ({
+          ...prev,
+          [activeDayId]: [...(prev[activeDayId] || []), newItem]
+        }));
       };
 
-      const currentDay = WEEKLY_MENU[selectedDayIdx];
+      // Remove food item from day
+      const removeFoodFromDay = (dayId, instanceId) => {
+        setWeeklyPlan(prev => ({
+          ...prev,
+          [dayId]: prev[dayId].filter(item => item.instanceId !== instanceId)
+        }));
+      };
+
+      // Toggle category collapse
+      const toggleCategory = (cat) => {
+        setCollapsedCategories(prev => ({ ...prev, [cat]: !prev[cat] }));
+      };
+
+      // Calculate total weekly budget
+      const totalWeeklyBudget = useMemo(() => {
+        let total = 0;
+        Object.values(weeklyPlan).forEach(items => {
+          items.forEach(item => {
+            total += item.price || 0;
+          });
+        });
+        return total;
+      }, [weeklyPlan]);
+
+      // Calculate active day counts
+      const activeDayItems = weeklyPlan[activeDayId] || [];
+      const countA = activeDayItems.filter(i => i.type === 'A').length;
+      const countE = activeDayItems.filter(i => i.type === 'E').length;
+      const activeDayConfig = DAYS_CONFIG.find(d => d.id === activeDayId) || DAYS_CONFIG[0];
+
+      // Format currency COP
+      const formatCOP = (amount) => {
+        return new Intl.NumberFormat('es-CO', {
+          style: 'currency',
+          currency: 'COP',
+          maximumFractionDigits: 0
+        }).format(amount).replace('COP', 'COP ');
+      };
 
       return (
-        <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+        <div className="min-h-screen bg-[#0d131f] text-[#F8FAFC] flex flex-col font-sans">
           
-          {/* Header */}
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-slate-800">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                <h1 className="text-2xl font-black text-white uppercase tracking-tight">
-                  Dieta 3x1 <span className="text-emerald-400">Frank Suárez</span>
-                </h1>
-              </div>
-              <p className="text-xs text-slate-400 font-mono mt-1">
-                Universidad del Metabolismo (UNIMETAB) • Metabolismo TV
-              </p>
+          {/* Top Header */}
+          <header className="bg-[#131b2e] border-b border-[#222e48] px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h1 className="text-xl font-black tracking-tight uppercase text-white">
+                Dieta 3x1 <span className="text-emerald-400">Frank Suárez</span> & Tablero Semanal
+              </h1>
             </div>
 
-            {/* Navigation */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex items-center gap-2">
               <button
-                onClick={() => setTab("3x1")}
+                onClick={() => setView('board')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
-                  tab === "3x1" ? "bg-emerald-500 text-slate-950 shadow-lg" : "bg-slate-800 text-slate-300 hover:text-white"
+                  view === 'board' ? 'bg-emerald-500 text-slate-950 shadow-lg' : 'bg-[#1e293b] text-slate-300 hover:text-white'
                 }`}
               >
-                Dieta 3x1 & Calculadoras
+                📊 Tablero Cromático & Presupuesto
               </button>
               <button
-                onClick={() => setTab("menu")}
+                onClick={() => setView('simulador')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
-                  tab === "menu" ? "bg-emerald-500 text-slate-950 shadow-lg" : "bg-slate-800 text-slate-300 hover:text-white"
+                  view === 'simulador' ? 'bg-emerald-500 text-slate-950 shadow-lg' : 'bg-[#1e293b] text-slate-300 hover:text-white'
                 }`}
               >
-                Menú 7 Días
+                💧 Agua & Calculadora 3x1
               </button>
-              <button
-                onClick={() => setTab("suplementos")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
-                  tab === "suplementos" ? "bg-indigo-500 text-white shadow-lg" : "bg-slate-800 text-slate-300 hover:text-white"
-                }`}
-              >
-                Suplementos & Magnesio
-              </button>
-              {shoppingList.length > 0 && (
-                <button
-                  onClick={() => setShowModal(true)}
-                  className="px-3 py-2 bg-amber-500 text-slate-950 font-bold text-xs uppercase rounded-xl"
-                >
-                  🛒 Lista ({shoppingList.length})
-                </button>
-              )}
             </div>
           </header>
 
-          {/* Banner Frank Suárez */}
-          <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-2 border-indigo-500/30 rounded-2xl p-6 text-slate-100 shadow-xl relative overflow-hidden">
-            <div className="flex flex-col lg:flex-row justify-between gap-6 items-start lg:items-center">
-              <div className="space-y-3 max-w-3xl">
-                <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1 rounded-full font-bold uppercase">
-                  Homenaje a Frank Suárez (UNIMETAB)
-                </span>
-                <h2 className="text-2xl font-black text-white">El Revoluciónario Método de la Dieta 3x1</h2>
-                <p className="text-xs text-slate-300 leading-relaxed">{FRANK_BIO.summary}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                  {FRANK_BIO.benefits.map((b, i) => (
-                    <div key={i} className="text-xs text-emerald-300 flex items-center gap-1.5">
-                      ✓ <span>{b}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2 shrink-0 w-full lg:w-auto">
-                <a
-                  href="https://www.youtube.com/@MetabolismoTV"
-                  target="_blank"
-                  className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase text-center"
-                >
-                  Canal Metabolismo TV
-                </a>
-                <a
-                  href="https://www.youtube.com/@Dietasymasconem"
-                  target="_blank"
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase text-center"
-                >
-                  Canal Dietasymásconem
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* CONTENIDO SEGÚN PESTAÑA */}
-          {tab === "3x1" && (
-            <div className="space-y-8">
+          {/* MAIN INTERFACE: BOARD VIEW */}
+          {view === 'board' && (
+            <div className="flex-1 flex flex-col lg:flex-row overflow-hidden p-4 gap-4">
               
-              {/* Simulador Plato 3x1 */}
-              <div className="bg-slate-900 border-2 border-emerald-500/30 rounded-2xl p-6 shadow-xl space-y-6">
-                <div>
-                  <h3 className="text-xl font-bold text-white">Simulador Interactivo de Plato 3x1</h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    3/4 Partes Alimentos Tipo A (Amigos) + 1/4 Parte Alimento Tipo E (Enemigos / Moderar).
-                  </p>
+              {/* LEFT SIDEBAR: FOOD SELECTION */}
+              <div className="w-full lg:w-72 bg-[#131b2e] border border-[#222e48] rounded-2xl p-4 flex flex-col gap-4 overflow-y-auto max-h-[calc(100vh-140px)]">
+                
+                {/* Search Bar */}
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="🔍 Buscar alimento..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full bg-[#0d131f] border border-[#222e48] focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-                  {/* Plato Visual */}
-                  <div className="flex flex-col items-center justify-center space-y-3">
-                    <div className="w-72 h-72 rounded-full border-8 border-slate-700 bg-slate-950 p-2 shadow-2xl flex flex-col justify-between overflow-hidden">
-                      {/* Top 75% Tipo A */}
-                      <div className="h-3/4 bg-emerald-950/40 border-b-4 border-emerald-500/50 rounded-t-full p-2 flex flex-col items-center justify-center">
-                        <span className="bg-emerald-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full mb-2">
-                          3/4 TIPO A (AMIGOS)
-                        </span>
-                        <div className="grid grid-cols-3 gap-1.5 w-full">
-                          <div className="bg-emerald-900/60 border border-emerald-500 p-2 rounded text-[11px] text-center font-bold text-emerald-200">
-                            {slotA1.name}
-                          </div>
-                          <div className="bg-emerald-900/60 border border-emerald-500 p-2 rounded text-[11px] text-center font-bold text-emerald-200">
-                            {slotA2.name}
-                          </div>
-                          <div className="bg-emerald-900/60 border border-emerald-500 p-2 rounded text-[11px] text-center font-bold text-emerald-200">
-                            {slotA3.name}
-                          </div>
-                        </div>
-                      </div>
+                <p className="text-[11px] text-slate-400 font-medium">
+                  Haz clic en cualquier alimento para agregarlo a <strong className="text-sky-400">{activeDayConfig.name} ({activeDayConfig.chakra})</strong>
+                </p>
 
-                      {/* Bottom 25% Tipo E */}
-                      <div className="h-1/4 bg-amber-950/40 border-t-2 border-amber-500/50 rounded-b-full p-2 flex flex-col items-center justify-center">
-                        <span className="bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.2 rounded-full">
-                          1/4 TIPO E (MÁXIMO)
-                        </span>
-                        <div className="bg-amber-900/60 border border-amber-500 px-3 py-1 rounded text-[11px] font-bold text-amber-200 mt-1">
-                          {slotE.name}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Evaluación */}
-                  <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
-                    <h4 className="text-sm font-bold text-white uppercase tracking-wider text-emerald-400">
-                      Respuesta Metabólica de este Plato:
-                    </h4>
-                    <div className="space-y-2 text-xs">
-                      <div className="p-3 bg-slate-900 rounded-lg flex justify-between">
-                        <span>Insulina Producida:</span>
-                        <span className="font-bold text-emerald-400">Baja / Saludable (Sin Picos)</span>
-                      </div>
-                      <div className="p-3 bg-slate-900 rounded-lg flex justify-between">
-                        <span>Glucosa en Sangre:</span>
-                        <span className="font-bold text-sky-400">Estable / Controlada</span>
-                      </div>
-                      <div className="p-3 bg-slate-900 rounded-lg flex justify-between">
-                        <span>Estado Quema Grasa:</span>
-                        <span className="font-bold text-amber-400">Activado (Lipólisis)</span>
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-slate-400 pt-2 border-t border-slate-800">
-                      Al limitar los carbohidratos E a 1/4 del plato, evitas la sobreproducción de insulina, permitiendo que tu cuerpo queme la grasa acumulada.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Calculadora de Agua */}
-              <div className="bg-slate-900 border-2 border-sky-500/30 rounded-2xl p-6 shadow-xl space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                {/* Categories */}
+                <div className="space-y-3">
+                  
+                  {/* PROTEÍNAS */}
                   <div>
-                    <h3 className="text-xl font-bold text-white">Calculadora de Agua de Frank Suárez</h3>
-                    <p className="text-xs text-slate-400 mt-1">"El agua activa la molécula de ATP celular y acelera la pérdida de peso"</p>
-                  </div>
-                  <div className="flex bg-slate-800 p-1 rounded-xl">
                     <button
-                      onClick={() => setUnit("kg")}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold ${unit === "kg" ? "bg-sky-500 text-slate-950" : "text-slate-400"}`}
+                      onClick={() => toggleCategory('proteinas')}
+                      className="w-full text-left text-xs font-black uppercase text-sky-400 hover:text-sky-300 flex items-center justify-between py-1"
                     >
-                      Kilogramos (kg)
+                      <span>PROTEÍNAS ▾</span>
                     </button>
+                    {!collapsedCategories.proteinas && (
+                      <div className="mt-2 space-y-1.5">
+                        {FOOD_DATABASE.proteinas
+                          .filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                          .map(food => (
+                            <button
+                              key={food.id}
+                              onClick={() => addFoodToActiveDay(food)}
+                              className="w-full bg-[#1b263b] hover:bg-[#24334f] border border-[#2a3a59] rounded-xl p-2.5 flex items-center justify-between text-xs transition-all group"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span className="font-semibold text-slate-200 group-hover:text-white">{food.name} (A)</span>
+                              </div>
+                              <span className="text-[11px] font-black text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800/40">
+                                ${food.price.toLocaleString('es-CO')} ✏️
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* VEGETALES */}
+                  <div>
                     <button
-                      onClick={() => setUnit("lbs")}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold ${unit === "lbs" ? "bg-sky-500 text-slate-950" : "text-slate-400"}`}
+                      onClick={() => toggleCategory('vegetales')}
+                      className="w-full text-left text-xs font-black uppercase text-emerald-400 hover:text-emerald-300 flex items-center justify-between py-1"
                     >
-                      Libras (lbs)
+                      <span>VEGETALES ▾</span>
                     </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Input peso */}
-                  <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
-                    <label className="text-xs font-bold text-slate-400 uppercase">Tu Peso ({unit.toUpperCase()})</label>
-                    <input
-                      type="number"
-                      value={weight}
-                      onChange={(e) => setWeight(Number(e.target.value) || 0)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-2xl font-black text-sky-400 text-center outline-none"
-                    />
-                    <p className="text-[11px] text-slate-400">
-                      Fórmula: {unit === "kg" ? "Peso en kg ÷ 7" : "Peso en lbs ÷ 16"} = Vasos de 250ml al día.
-                    </p>
-                  </div>
-
-                  {/* Resultado */}
-                  <div className="bg-gradient-to-br from-sky-950/60 to-slate-950 p-5 rounded-xl border border-sky-800/40 text-center flex flex-col justify-center items-center">
-                    <span className="text-xs font-bold text-sky-400 uppercase">Meta Diaria Recomendada</span>
-                    <div className="text-4xl font-black text-white my-1">{totalGlasses} <span className="text-sm font-bold text-sky-400">Vasos</span></div>
-                    <span className="text-xs text-slate-300">Equivalente a <strong className="text-sky-400">{totalLiters} Litros</strong></span>
+                    {!collapsedCategories.vegetales && (
+                      <div className="mt-2 space-y-1.5">
+                        {FOOD_DATABASE.vegetales
+                          .filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                          .map(food => (
+                            <button
+                              key={food.id}
+                              onClick={() => addFoodToActiveDay(food)}
+                              className="w-full bg-[#1b263b] hover:bg-[#24334f] border border-[#2a3a59] rounded-xl p-2.5 flex items-center justify-between text-xs transition-all group"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span className="font-semibold text-slate-200 group-hover:text-white">{food.name} (A)</span>
+                              </div>
+                              <span className="text-[11px] font-black text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800/40">
+                                ${food.price.toLocaleString('es-CO')} ✏️
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    )}
                   </div>
 
-                  {/* Glass Tracker */}
-                  <div className="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-slate-300">Progreso de Hoy ({waterTracker} / {totalGlasses})</span>
-                      <button onClick={() => setWaterTracker(0)} className="text-slate-500 hover:text-sky-400">Reiniciar</button>
-                    </div>
-                    <div className="grid grid-cols-4 gap-1.5 max-h-36 overflow-y-auto">
-                      {Array.from({ length: totalGlasses }).map((_, i) => (
-                        <button
-                          key={i}
-                          onClick={() => setWaterTracker(i + 1 === waterTracker ? i : i + 1)}
-                          className={`p-2 rounded-lg text-xs font-bold ${
-                            i < waterTracker ? "bg-sky-500 text-slate-950" : "bg-slate-900 text-slate-500 border border-slate-800"
-                          }`}
-                        >
-                          💧 #{i + 1}
-                        </button>
-                      ))}
-                    </div>
+                  {/* LÁCTEOS / QUESOS */}
+                  <div>
+                    <button
+                      onClick={() => toggleCategory('lacteos')}
+                      className="w-full text-left text-xs font-black uppercase text-indigo-400 hover:text-indigo-300 flex items-center justify-between py-1"
+                    >
+                      <span>LÁCTEOS / QUESOS ▾</span>
+                    </button>
+                    {!collapsedCategories.lacteos && (
+                      <div className="mt-2 space-y-1.5">
+                        {FOOD_DATABASE.lacteos
+                          .filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                          .map(food => (
+                            <button
+                              key={food.id}
+                              onClick={() => addFoodToActiveDay(food)}
+                              className="w-full bg-[#1b263b] hover:bg-[#24334f] border border-[#2a3a59] rounded-xl p-2.5 flex items-center justify-between text-xs transition-all group"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                <span className="font-semibold text-slate-200 group-hover:text-white">{food.name} (A)</span>
+                              </div>
+                              <span className="text-[11px] font-black text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800/40">
+                                ${food.price.toLocaleString('es-CO')} ✏️
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              </div>
 
-            </div>
-          )}
-
-          {/* PESTAÑA MENÚ 7 DÍAS */}
-          {tab === "menu" && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-900 p-5 rounded-2xl border border-slate-800">
-                <div>
-                  <h3 className="text-xl font-bold text-white">Menú Semanal Dieta 3x1 (7 Días)</h3>
-                  <p className="text-xs text-slate-400">Sigue la proporción exacta en cada comida para acelerar el metabolismo.</p>
-                </div>
-                <button
-                  onClick={() => {
-                    const ing = [...currentDay.breakfast.a, ...currentDay.breakfast.e, ...currentDay.lunch.a, ...currentDay.lunch.e, ...currentDay.dinner.a, ...currentDay.dinner.e];
-                    addIngredients(ing);
-                  }}
-                  className="px-4 py-2.5 bg-emerald-500 text-slate-950 font-bold text-xs uppercase rounded-xl shadow"
-                >
-                  🛒 Añadir Ingredientes del Día {currentDay.day} a Lista
-                </button>
-              </div>
-
-              {/* Días Tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
-                {WEEKLY_MENU.map((m, idx) => (
-                  <button
-                    key={m.day}
-                    onClick={() => setSelectedDayIdx(idx)}
-                    className={`p-3 rounded-xl border text-center font-bold text-xs ${
-                      selectedDayIdx === idx ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slate-900 text-slate-300 border-slate-800"
-                    }`}
-                  >
-                    Día {m.day}
-                    <div className="text-[10px] opacity-80">{m.name}</div>
-                  </button>
-                ))}
-              </div>
-
-              {/* Comidas del Día */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Desayuno */}
-                <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-                  <span className="text-xs font-black uppercase text-amber-400 bg-amber-500/20 px-2.5 py-1 rounded-lg">Desayuno</span>
-                  <h4 className="text-base font-bold text-white">{currentDay.breakfast.title}</h4>
-                  <div className="space-y-2 text-xs pt-2 border-t border-slate-800">
-                    <div><span className="text-emerald-400 font-bold">Tipo A:</span> {currentDay.breakfast.a.join(", ")}</div>
-                    <div><span className="text-amber-400 font-bold">Tipo E (1/4):</span> {currentDay.breakfast.e.join(", ")}</div>
+                  {/* CARBOHIDRATOS E */}
+                  <div>
+                    <button
+                      onClick={() => toggleCategory('carbohidratosE')}
+                      className="w-full text-left text-xs font-black uppercase text-amber-400 hover:text-amber-300 flex items-center justify-between py-1"
+                    >
+                      <span>CARBOHIDRATOS E ▾</span>
+                    </button>
+                    {!collapsedCategories.carbohidratosE && (
+                      <div className="mt-2 space-y-1.5">
+                        {FOOD_DATABASE.carbohidratosE
+                          .filter(f => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                          .map(food => (
+                            <button
+                              key={food.id}
+                              onClick={() => addFoodToActiveDay(food)}
+                              className="w-full bg-[#1b263b] hover:bg-[#24334f] border border-[#2a3a59] rounded-xl p-2.5 flex items-center justify-between text-xs transition-all group"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span className="font-semibold text-slate-200 group-hover:text-white">{food.name} (E)</span>
+                              </div>
+                              <span className="text-[11px] font-black text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800/40">
+                                ${food.price.toLocaleString('es-CO')} ✏️
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    )}
                   </div>
-                </div>
 
-                {/* Almuerzo */}
-                <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-                  <span className="text-xs font-black uppercase text-emerald-400 bg-emerald-500/20 px-2.5 py-1 rounded-lg">Almuerzo</span>
-                  <h4 className="text-base font-bold text-white">{currentDay.lunch.title}</h4>
-                  <div className="space-y-2 text-xs pt-2 border-t border-slate-800">
-                    <div><span className="text-emerald-400 font-bold">Tipo A:</span> {currentDay.lunch.a.join(", ")}</div>
-                    <div><span className="text-amber-400 font-bold">Tipo E (1/4):</span> {currentDay.lunch.e.join(", ")}</div>
-                  </div>
-                </div>
-
-                {/* Cena */}
-                <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-                  <span className="text-xs font-black uppercase text-indigo-400 bg-indigo-500/20 px-2.5 py-1 rounded-lg">Cena</span>
-                  <h4 className="text-base font-bold text-white">{currentDay.dinner.title}</h4>
-                  <div className="space-y-2 text-xs pt-2 border-t border-slate-800">
-                    <div><span className="text-emerald-400 font-bold">Tipo A:</span> {currentDay.dinner.a.join(", ")}</div>
-                    <div><span className="text-amber-400 font-bold">Tipo E (1/4):</span> {currentDay.dinner.e.join(", ")}</div>
-                  </div>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* PESTAÑA SUPLEMENTOS */}
-          {tab === "suplementos" && (
-            <div className="space-y-6">
-              <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800">
-                <h3 className="text-xl font-bold text-white">Los 3 Pilares de Suplementación (Frank Suárez)</h3>
-                <p className="text-xs text-slate-400 mt-1">El secreto para relajar el sistema nervioso excitado y acelerar la quema de grasa.</p>
-              </div>
+              {/* RIGHT MAIN BOARD: 7 DAYS COLUMNS + BOTTOM BAR */}
+              <div className="flex-1 flex flex-col justify-between gap-4">
+                
+                {/* 7 Days Columns */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 flex-1 min-h-[460px]">
+                  {DAYS_CONFIG.map(day => {
+                    const isSelected = activeDayId === day.id;
+                    const items = weeklyPlan[day.id] || [];
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {SUPPLEMENTS.map((s, idx) => (
-                  <div key={idx} className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-                    <h4 className="text-base font-bold text-indigo-300">{s.name}</h4>
-                    <p className="text-xs text-slate-300 leading-relaxed">{s.benefit}</p>
-                    <div className="p-3 bg-slate-950 rounded-xl text-xs text-slate-400 border border-slate-800">
-                      <strong className="text-emerald-400 block mb-1">Dosis Recomendada:</strong>
-                      {s.dose}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Modal Lista de Compras */}
-          {showModal && (
-            <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-              <div className="bg-slate-900 border border-slate-700 max-w-md w-full rounded-2xl p-5 space-y-4 shadow-2xl">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                  <h3 className="text-sm font-bold text-emerald-400 uppercase">🛒 Lista de Compras ({shoppingList.length})</h3>
-                  <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-white text-xs font-bold">CERRAR</button>
-                </div>
-                <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
-                  {shoppingList.map((item, idx) => (
-                    <div key={idx} className="p-2 bg-slate-950 rounded border border-slate-800 text-xs text-slate-300 flex justify-between items-center">
-                      <span>{item}</span>
-                      <button
-                        onClick={() => setShoppingList(prev => prev.filter(i => i !== item))}
-                        className="text-red-400 text-[10px] hover:underline"
+                    return (
+                      <div
+                        key={day.id}
+                        onClick={() => setActiveDayId(day.id)}
+                        className={`bg-[#131b2e] border-2 rounded-2xl p-2.5 flex flex-col justify-between cursor-pointer transition-all ${
+                          isSelected
+                            ? "border-indigo-500 ring-2 ring-indigo-500/30 shadow-2xl bg-[#17223b]"
+                            : "border-[#222e48] hover:border-slate-600"
+                        }`}
                       >
-                        Eliminar
-                      </button>
-                    </div>
-                  ))}
+                        {/* Day Header */}
+                        <div>
+                          <div
+                            className="h-1.5 rounded-full mb-2"
+                            style={{ backgroundColor: day.color }}
+                          ></div>
+                          <div className="text-center pb-2 border-b border-[#222e48]">
+                            <h3 className="text-sm font-black text-white uppercase">{day.name}</h3>
+                            <span className="text-[10px] text-slate-400 uppercase font-mono tracking-widest">{day.chakra}</span>
+                          </div>
+
+                          {/* Added Food Items List */}
+                          <div className="mt-3 space-y-1.5 max-h-80 overflow-y-auto">
+                            {items.length === 0 ? (
+                              <div className="text-center py-8 text-slate-600 text-[11px] font-mono border border-dashed border-slate-800 rounded-xl">
+                                + Agregar
+                              </div>
+                            ) : (
+                              items.map(item => (
+                                <div
+                                  key={item.instanceId}
+                                  className="bg-[#0d131f] border border-[#222e48] rounded-lg px-2 py-1.5 text-[11px] flex items-center justify-between group"
+                                >
+                                  <span className={`font-semibold truncate max-w-[100px] ${
+                                    item.type === 'A' ? "text-emerald-300" : "text-amber-300"
+                                  }`}>
+                                    {item.name} ({item.type})
+                                  </span>
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      removeFoodFromDay(day.id, item.instanceId);
+                                    }}
+                                    className="text-red-400 hover:text-red-300 text-[11px] font-bold px-1"
+                                    title="Eliminar alimento"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="flex justify-between gap-2 pt-2 border-t border-slate-800">
-                  <button onClick={() => setShoppingList([])} className="px-3 py-1.5 bg-slate-800 text-slate-400 text-xs rounded-xl font-bold">Vaciar</button>
-                  <button onClick={() => setShowModal(false)} className="px-4 py-1.5 bg-emerald-500 text-slate-950 text-xs font-bold rounded-xl">Aceptar</button>
+
+                {/* BOTTOM SUMMARY & BUDGET BAR */}
+                <div className="bg-[#131b2e] border-2 border-[#222e48] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+                  
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full bg-indigo-600/30 border border-indigo-500/50 flex items-center justify-center text-indigo-400 font-bold text-lg">
+                      🍽️
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-sm font-black text-white uppercase">
+                          Plato {activeDayConfig.name}-A
+                        </h4>
+                        <span
+                          className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full text-slate-950"
+                          style={{ backgroundColor: activeDayConfig.color }}
+                        >
+                          {activeDayConfig.fullChakra}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-0.5 font-mono">
+                        {countA} Alimentos A | {countE} Alimentos E {countE > 1 ? "⚠️ (Exceso de E)" : "✓ (Proporción 3x1)"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Budget & Shopping Button */}
+                  <div className="flex items-center gap-6">
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">
+                        PRESUPUESTO TOTAL
+                      </span>
+                      <span className="text-xl font-black text-amber-400 tracking-tight">
+                        {formatCOP(totalWeeklyBudget)}
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={() => setShowShoppingModal(true)}
+                      className="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-indigo-600/30"
+                    >
+                      🛒 Compras
+                    </button>
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+          )}
+
+          {/* SIMULATOR & WATER VIEW */}
+          {view === 'simulador' && (
+            <div className="max-w-4xl mx-auto p-6 space-y-6">
+              <div className="bg-[#131b2e] border border-[#222e48] rounded-2xl p-6 text-center space-y-2">
+                <h2 className="text-xl font-bold text-white">Calculadora de Hidratación de Frank Suárez</h2>
+                <p className="text-xs text-slate-400">Tu peso en kg ÷ 7 = Vasos de agua de 250ml al día para acelerar tu metabolismo.</p>
+              </div>
+            </div>
+          )}
+
+          {/* MODAL COMPRAS / SHOPPING LIST */}
+          {showShoppingModal && (
+            <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+              <div className="bg-[#131b2e] border border-[#222e48] max-w-lg w-full rounded-2xl p-6 space-y-4 shadow-2xl">
+                <div className="flex justify-between items-center pb-3 border-b border-[#222e48]">
+                  <h3 className="text-sm font-bold text-emerald-400 uppercase tracking-wider">
+                    🛒 Resumen de Lista de Compras Semanal
+                  </h3>
+                  <button
+                    onClick={() => setShowShoppingModal(false)}
+                    className="text-slate-400 hover:text-white text-xs font-bold"
+                  >
+                    CERRAR
+                  </button>
+                </div>
+
+                <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+                  {Object.entries(weeklyPlan).map(([dayId, items]) => {
+                    const d = DAYS_CONFIG.find(x => x.id === dayId);
+                    if (!items || items.length === 0) return null;
+                    return (
+                      <div key={dayId} className="bg-[#0d131f] p-3 rounded-xl border border-[#222e48] space-y-1">
+                        <span className="text-xs font-black text-sky-400 uppercase">{d.name} ({d.chakra}):</span>
+                        <div className="text-xs text-slate-300 flex flex-wrap gap-1 mt-1">
+                          {items.map(it => (
+                            <span key={it.instanceId} className="bg-[#1b263b] px-2 py-0.5 rounded text-[11px] border border-[#2a3a59]">
+                              {it.name} - ${it.price.toLocaleString('es-CO')}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-3 border-t border-[#222e48] flex justify-between items-center">
+                  <div>
+                    <span className="text-xs text-slate-400 block">Presupuesto Estimado:</span>
+                    <span className="text-lg font-black text-amber-400">{formatCOP(totalWeeklyBudget)}</span>
+                  </div>
+                  <button
+                    onClick={() => setShowShoppingModal(false)}
+                    className="px-4 py-2 bg-emerald-500 text-slate-950 font-bold text-xs uppercase rounded-xl"
+                  >
+                    Aceptar
+                  </button>
                 </div>
               </div>
             </div>
