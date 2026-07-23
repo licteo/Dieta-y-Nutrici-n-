@@ -1,20 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 🥗 Dieta 3x1 Frank Suárez & Planner de Presupuesto Semanal
 
-# Run and deploy your AI Studio app
+Aplicación web interactiva para la planificación de menús semanales basados en la **Dieta 3x1 de Frank Suárez** (Metabolismo TV) y cálculo de presupuesto semanal estimado de compras.
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/1010fc32-be7f-4e44-a07b-4913fe2df22d
+## 🚀 Despliegue en GitHub Pages (Evitar Pantalla en Blanco)
 
-## Run Locally
+Dado que este proyecto está desarrollado en **React + TypeScript + Vite**, los navegadores web **no pueden ejecutar directamente** los archivos `.tsx` del código fuente cuando se sube a GitHub Pages sin compilar.
 
-**Prerequisites:**  Node.js
+Para ver tu aplicación funcionando correctamente en GitHub Pages sin pantalla en blanco:
 
+### Opción 1: Despliegue Automático con GitHub Actions (Recomendado)
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Sube todo el código a tu repositorio de GitHub.
+2. En GitHub, ve a **Settings** (Configuración) de tu repositorio.
+3. En el menú lateral izquierdo, selecciona **Pages**.
+4. En **Build and deployment** -> **Source**, cambia de `Deploy from a branch` a **`GitHub Actions`**.
+5. ¡Listo! El flujo de trabajo que dejamos configurado en `.github/workflows/deploy.yml` compilará la aplicación y la publicará automáticamente cada vez que hagas un push a `main` o `master`.
+
+---
+
+### Opción 2: Compilar Manualmente y Subir la carpeta `dist`
+
+1. En tu terminal ejecuta el comando de compilación:
+   ```bash
+   npm run build
+   ```
+2. Esto creará una carpeta llamada **`dist`** que contiene el archivo `index.html` ya procesado con todos los scripts compilados en JavaScript puro.
+3. Sube únicamente el **contenido de la carpeta `dist`** a tu rama de GitHub Pages o súbelo directamente.
+
+---
+
+## 💻 Desarrollo Local
+
+```bash
+# Instalar dependencias
+npm install
+
+# Iniciar servidor de desarrollo
+npm run dev
+
+# Probar compilación para producción
+npm run build
+```
